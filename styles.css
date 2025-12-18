@@ -1,0 +1,8 @@
+/* 
+  Styles are now primarily handled via Tailwind CSS in index.html.
+  This file is kept for potential custom overrides if needed in the future.
+*/
+body {
+  margin: 0;
+  background-color: #0f0f10;
+}

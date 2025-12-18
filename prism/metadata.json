@@ -1,0 +1,5 @@
+{
+  "name": "Prism",
+  "description": "A high-performance multi-LLM wrapper featuring a synchronized command center and Material Design aesthetics.",
+  "requestFramePermissions": []
+}
