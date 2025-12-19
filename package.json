@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "package": "electron-packager . Prism --platform=darwin --arch=arm64 --icon=assets/icon.icns --overwrite --out=dist"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "Prism // AI Multiplexer",
   "devDependencies": {
-    "electron": "^39.2.7"
+    "electron": "^39.2.7",
+    "electron-packager": "^17.1.2"
   }
 }
