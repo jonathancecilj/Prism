@@ -11,7 +11,18 @@ Prism is a native macOS desktop application built with Electron that serves as a
 -   **Scroll Synchronization**: Scroll in one chat window, and the others will automatically scroll to match.
 -   **Native macOS Integration**: Supports standard Edit menus (Copy, Paste, Select All) and keyboard shortcuts.
 
-## Installation
+## Download & Install (App)
+
+You don't need to be a developer to use Prism!
+
+1.  **Download**: Go to the **[Releases](../../releases)** page on GitHub and download the latest `.zip` file (e.g., `Prism-macOS-arm64.zip`).
+2.  **Install**: Unzip the file and drag **Prism.app** into your **Applications** folder.
+3.  **Run**: Double-click `Prism` in your Applications folder.
+    *   *Note*: On the first run, you might need to Right-Click > Open if macOS prompts you about an unidentified developer.
+
+## Development Setup
+
+If you want to modify the code or build it yourself:
 
 1.  **Prerequisites**: Ensure you have [Node.js](https://nodejs.org/) installed.
 2.  **Clone/Download** this repository.
@@ -26,8 +37,8 @@ Prism is a native macOS desktop application built with Electron that serves as a
     ```bash
     npm start
     ```
-    npm start
-    ```
+    *(Or simply launch **Prism.app** from your Applications folder)*
+
 2.  **Log In**: On the first run, you will see the login screens for each service. Please log in to your accounts for ChatGPT, Gemini, Claude, and X (Grok) within their respective windows.
 
     ![Prism Initial Login Screen](assets/prism_screenshot.png)
