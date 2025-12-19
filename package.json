@@ -4,6 +4,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "test": "playwright test",
     "package": "electron-packager . Prism --platform=darwin --arch=arm64 --icon=assets/icon.icns --overwrite --out=dist"
   },
   "keywords": [],
@@ -11,6 +12,7 @@
   "license": "ISC",
   "description": "Prism // AI Multiplexer",
   "devDependencies": {
+    "@playwright/test": "^1.57.0",
     "electron": "^39.2.7",
     "electron-packager": "^17.1.2"
   }
