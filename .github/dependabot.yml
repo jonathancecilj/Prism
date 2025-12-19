@@ -1,0 +1,15 @@
+# To enable automated security PRs, ensure "Dependabot security updates" are ON in Repo Settings.
+# This file configures scheduled version updates to keep dependencies fresh and secure.
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    # Limit to 0 to disable scheduled updates (only Security Updates will trigger PRs)
+    open-pull-requests-limit: 0
+    # Labels specifically for security/dependencies
+    labels:
+      - "dependencies"
+      - "security"
