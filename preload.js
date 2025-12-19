@@ -1,4 +1,26 @@
+// Secure Preload Script
+// Note: We are not using contextBridge because strict internal functionality (webview comms) 
+// relies on direct IPC listeners that the webview tag injects internally in older Electron versions,
+// BUT with contextIsolation: true, we must be careful.
+// Since we are loading third-party content, we cannot trust the window global.
+// However, Electron's webview behavior with contextIsolation allows 'ipc-message' on host side
+// regardless of preload if we use sendToHost.
+
 const { ipcRenderer } = require('electron');
+
+// --- Input Validation Helpers ---
+
+function isValidBroadcastText(text) {
+    if (typeof text !== 'string') return false;
+    if (text.length > 10000) return false; // Hard limit
+    return true;
+}
+
+function isValidScrollPercent(percent) {
+    return typeof percent === 'number' && isFinite(percent) && percent >= 0 && percent <= 1;
+}
+
+// --- Logic ---
 
 // Helper to find input
 function findInput() {
@@ -29,6 +51,11 @@ function findInput() {
 // Receive broadcast
 ipcRenderer.on('broadcast-message', (event, text) => {
     try {
+        if (!isValidBroadcastText(text)) {
+            console.warn('Prism: Invalid broadcast text received - blocked.');
+            return;
+        }
+
         const url = window.location.href;
         let el = null;
 
@@ -126,7 +153,10 @@ window.addEventListener('scroll', (event) => {
         if (isMain) {
             const percent = el.scrollTop / (el.scrollHeight - el.clientHeight);
             // Throttle slightly if needed, but for now direct send
-            ipcRenderer.sendToHost('scroll-sync', { percent });
+
+            if (isValidScrollPercent(percent)) {
+                ipcRenderer.sendToHost('scroll-sync', { percent });
+            }
         }
     } catch (e) {
         // Silent catch for scroll errors to avoid log spam
@@ -136,6 +166,8 @@ window.addEventListener('scroll', (event) => {
 // Scroll Sync - Receiving
 ipcRenderer.on('scroll-sync-command', (event, percent) => {
     try {
+        if (typeof percent !== 'number' || !isFinite(percent)) return;
+
         isSyncing = true;
 
         // Attempt to scroll window first

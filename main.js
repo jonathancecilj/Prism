@@ -19,8 +19,10 @@ function createWindow() {
       icon: iconPath,
       webPreferences: {
         webviewTag: true,
-        nodeIntegration: true,
-        contextIsolation: false // Keeping consistent with existing setup
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        preload: path.join(__dirname, 'preload.js') // Ensure preload is loaded
       }
     });
 

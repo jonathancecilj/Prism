@@ -5,6 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Prism</title>
+  <!-- Security: CSP -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:;">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -220,7 +223,8 @@
         </div>
         <!-- Content -->
         <div class="flex-1 relative bg-white">
-          <webview id="chatgpt" src="https://chatgpt.com" preload="preload.js"></webview>
+          <webview id="chatgpt" src="https://chatgpt.com" preload="preload.js" partition="persist:chatgpt"
+            allowpopups="false"></webview>
           <!-- Retry Overlay -->
           <div class="retry-overlay hidden" id="retry-chatgpt">
             <p class="text-surface-200 mb-4 font-medium">Failed to load content</p>
@@ -296,7 +300,8 @@
           </div>
         </div>
         <div class="flex-1 relative bg-white">
-          <webview id="gemini" src="https://gemini.google.com" preload="preload.js"></webview>
+          <webview id="gemini" src="https://gemini.google.com" preload="preload.js" partition="persist:gemini"
+            allowpopups="false"></webview>
           <div class="retry-overlay hidden" id="retry-gemini">
             <p class="text-surface-200 mb-4 font-medium">Failed to load content</p>
             <button
@@ -363,7 +368,8 @@
           </div>
         </div>
         <div class="flex-1 relative bg-white">
-          <webview id="claude" src="https://claude.ai" preload="preload.js"></webview>
+          <webview id="claude" src="https://claude.ai" preload="preload.js" partition="persist:claude"
+            allowpopups="false"></webview>
           <div class="retry-overlay hidden" id="retry-claude">
             <p class="text-surface-200 mb-4 font-medium">Failed to load content</p>
             <button
@@ -430,7 +436,8 @@
           </div>
         </div>
         <div class="flex-1 relative bg-white">
-          <webview id="grok" src="https://grok.com" preload="preload.js"></webview>
+          <webview id="grok" src="https://grok.com" preload="preload.js" partition="persist:grok" allowpopups="false">
+          </webview>
           <div class="retry-overlay hidden" id="retry-grok">
             <p class="text-surface-200 mb-4 font-medium">Failed to load content</p>
             <button
