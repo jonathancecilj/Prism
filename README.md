@@ -47,10 +47,10 @@ If you want to modify the code or build it yourself:
 3.  **Broadcast**: 
     - Type your prompt in the footer text area.
     - Press `Enter` or click **Broadcast** to send.
-4.  **Layouts**:
-    - Click the **⊞** icon for the standard 4-screen grid.
-    - Click the **⊟** icon for a side-by-side view.
-    - Use the **App Buttons** (e.g., "ChatGPT", "Gemini") to hide/show specific windows. This is especially useful in Split mode to choose *which* two apps you want to compare.
+4.  **Layouts & Focus**:
+    - **Dynamic Grid**: The grid automatically adjusts between 2x2, 1x2, or single view based on how many agents are active.
+    - **Toggle Agents**: Click the **Agents** menu in the footer to show/hide specific chatbots (e.g., uncheck "Grok" to hide it and resize the others).
+    - **Focus Mode**: Click the **Expand** icon (square with arrow) on any chat window to maximize it. Click it again to return to the grid.
 
 ## Troubleshooting
 
