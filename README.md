@@ -26,7 +26,12 @@ Prism is a native macOS desktop application built with Electron that serves as a
     ```bash
     npm start
     ```
-2.  **Log In**: On the first run, you will need to log in to your accounts for ChatGPT, Gemini, Claude, and X (Grok) within their respective windows.
+    npm start
+    ```
+2.  **Log In**: On the first run, you will see the login screens for each service. Please log in to your accounts for ChatGPT, Gemini, Claude, and X (Grok) within their respective windows.
+
+    ![Prism Initial Login Screen](assets/prism_screenshot.png)
+
 3.  **Broadcast**: 
     - Type your prompt in the footer text area.
     - Press `Enter` or click **Broadcast** to send.
