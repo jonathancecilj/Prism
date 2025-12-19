@@ -18,7 +18,8 @@ You don't need to be a developer to use Prism!
 1.  **Download**: Go to the **[Releases](../../releases)** page on GitHub and download the latest `.zip` file (e.g., `Prism-macOS-arm64.zip`).
 2.  **Install**: Unzip the file and drag **Prism.app** into your **Applications** folder.
 3.  **Run**: Double-click `Prism` in your Applications folder.
-    *   *Note*: On the first run, you might need to Right-Click > Open if macOS prompts you about an unidentified developer.
+> [!IMPORTANT]
+> On the first run, you might need to Right-Click > Open if macOS prompts you about an unidentified developer.
 
 ## Development Setup
 
