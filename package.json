@@ -9,7 +9,7 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "description": "Prism // AI Multiplexer",
   "devDependencies": {
     "@playwright/test": "1.57.0",
