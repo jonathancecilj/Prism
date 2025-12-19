@@ -1,6 +1,6 @@
-# SyncroChat
+# Prism
 
-SyncroChat is a native macOS desktop application built with Electron that serves as a command center for multiple AI chatbots. It allows you to control and synchronize ChatGPT, Gemini, Claude, and Grok simultaneously.
+Prism is a native macOS desktop application built with Electron that serves as a command center for multiple AI chatbots. It allows you to control and synchronize ChatGPT, Gemini, Claude, and Grok simultaneously.
 
 ## Features
 
@@ -37,8 +37,8 @@ SyncroChat is a native macOS desktop application built with Electron that serves
 
 ## Troubleshooting
 
--   **"Broadcast didn't send"**: Ensure the chatbot is fully loaded and you are logged in. Some chatbots might require a manual click if the automated input script is blocked, though SyncroChat attempts to handle most cases.
--   **"Scroll Sync feels jumpy"**: SyncroChat uses a smart heuristic to find the main chat container. If you are scrolling a sidebar or a modal, it might not sync to the other main windows. Try scrolling the main chat area.
+-   **"Broadcast didn't send"**: Ensure the chatbot is fully loaded and you are logged in. Some chatbots might require a manual click if the automated input script is blocked, though Prism attempts to handle most cases.
+-   **"Scroll Sync feels jumpy"**: Prism uses a smart heuristic to find the main chat container. If you are scrolling a sidebar or a modal, it might not sync to the other main windows. Try scrolling the main chat area.
 
 ## Tech Stack
 

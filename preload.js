@@ -89,7 +89,7 @@ ipcRenderer.on('broadcast-message', (event, text) => {
 
         }, 100);
     } else {
-        console.log("SyncroChat: No input found.");
+        console.log("Prism: No input found.");
     }
 });
 
@@ -101,16 +101,29 @@ window.addEventListener('scroll', (event) => {
     if (isSyncing) return;
 
     const target = event.target;
-    // If target is document or window, use standard calculation
-    // If target is an element, check if it looks like a main container
-
     let el = target;
     if (target === document) el = document.documentElement;
 
-    // Heuristic: only sync if it's a significant container
-    // e.g., takes up > 50% of height or is the document
-    const isMain = el === document.documentElement ||
-        (el.clientHeight && el.clientHeight > window.innerHeight * 0.5 && el.scrollHeight > el.clientHeight);
+    // Site-specific overrides for detecting "main" scroller
+    const url = window.location.href;
+    let isMain = false;
+
+    if (url.includes('gemini.google.com')) {
+        // Gemini often uses a specific main aligned container or the body itself depending on view
+        // We accept it if it's the document element OR looks like the main chat turn list
+        isMain = el === document.documentElement ||
+            el.tagName === 'MAIN' ||
+            (el.classList && el.classList.contains('infinite-scroll-component')); // Common pattern
+
+        // Fallback to heuristic if explicitly checking tags fails, but be more lenient
+        if (!isMain) {
+            isMain = (el.clientHeight && el.clientHeight > window.innerHeight * 0.3 && el.scrollHeight > el.clientHeight);
+        }
+    } else {
+        // Generic Heuristic
+        isMain = el === document.documentElement ||
+            (el.clientHeight && el.clientHeight > window.innerHeight * 0.4 && el.scrollHeight > el.clientHeight);
+    }
 
     if (isMain) {
         const percent = el.scrollTop / (el.scrollHeight - el.clientHeight);
@@ -125,31 +138,44 @@ ipcRenderer.on('scroll-sync-command', (event, percent) => {
 
     // Attempt to scroll window first
     const h = document.documentElement;
-    const b = document.body;
-
     if (h.scrollHeight > h.clientHeight) {
         window.scrollTo(0, percent * (h.scrollHeight - h.clientHeight));
     }
 
-    // Aggressive heuristic: The main chat container will likely have the largest scrollHeight in the DOM.
-    // AND it should be wide enough to be the main area (avoiding sidebars).
-    const allElements = document.querySelectorAll('*');
-    let maxScrollHeight = 0;
+    // Aggressive heuristic mainly, but let's prioritize "user-likely" containers for specific sites
+    const url = window.location.href;
     let bestCandidate = null;
 
-    for (const el of allElements) {
-        // Must be scrollable
-        if (el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
-            // Basic visibility check
-            const style = window.getComputedStyle(el);
-            if (style.display !== 'none' && style.visibility !== 'hidden') {
-                // Geometry check: Match main content area traits
-                // 1. Width must be reliable (e.g. > 40% of window) to avoid sidebars
-                // 2. Height must be significant (e.g. > 50% of window) to avoid small boxes
-                if (el.clientWidth > window.innerWidth * 0.4 && el.clientHeight > window.innerHeight * 0.5) {
-                    if (el.scrollHeight > maxScrollHeight) {
-                        maxScrollHeight = el.scrollHeight;
-                        bestCandidate = el;
+    if (url.includes('gemini.google.com')) {
+        // Try to find the explicit main scroller for Gemini
+        const multipleCandidates = document.querySelectorAll('main, .infinite-scroll-component');
+        for (const c of multipleCandidates) {
+            if (c.scrollHeight > c.clientHeight) {
+                bestCandidate = c;
+                break;
+            }
+        }
+    }
+
+    // Heuristic fallback if site-specific didn't find anything
+    if (!bestCandidate) {
+        const allElements = document.querySelectorAll('*');
+        let maxScrollHeight = 0;
+
+        for (const el of allElements) {
+            // Must be scrollable
+            if (el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
+                // Basic visibility check
+                const style = window.getComputedStyle(el);
+                if (style.display !== 'none' && style.visibility !== 'hidden') {
+                    // Geometry check: Match main content area traits
+                    // 1. Width must be reliable (e.g. > 40% of window) to avoid sidebars
+                    // 2. Height must be significant (e.g. > 40% of window) to avoid small boxes
+                    if (el.clientWidth > window.innerWidth * 0.4 && el.clientHeight > window.innerHeight * 0.4) {
+                        if (el.scrollHeight > maxScrollHeight) {
+                            maxScrollHeight = el.scrollHeight;
+                            bestCandidate = el;
+                        }
                     }
                 }
             }

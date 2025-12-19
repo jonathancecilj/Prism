@@ -1,5 +1,5 @@
 {
-  "name": "syncrochat",
+  "name": "prism-ai",
   "version": "1.0.0",
   "main": "main.js",
   "scripts": {
@@ -8,7 +8,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Prism // AI Multiplexer",
   "devDependencies": {
     "electron": "^39.2.7"
   }
