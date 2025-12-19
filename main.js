@@ -4,26 +4,38 @@ const path = require('path');
 // Set the App Name explicitly for macOS Menu Bar (in dev mode)
 app.setName('Prism');
 
+// Global Error Handling
+process.on('uncaughtException', (error) => {
+  console.error('CRITICAL ERROR:', error);
+  // Optional: Show a dialog if critical
+});
+
 function createWindow() {
-  const iconPath = path.join(__dirname, 'assets', 'icon.png');
-  const win = new BrowserWindow({
-    width: 1200,
-    height: 900,
-    icon: iconPath,
-    webPreferences: {
-      webviewTag: true,
-      nodeIntegration: true, // Needed for simple requires in main renderer if strictly needed, but contextIsolation: false + nodeIntegration: true is easiest for `webview` usage in renderer without complex preload bridge, though less secure. 
-      // Actually, standard modern Electron requires contextIsolation: true. 
-      // The `webview` tag is a bit special.
-      // Let's use robust settings.
+  try {
+    const iconPath = path.join(__dirname, 'assets', 'icon.png');
+    const win = new BrowserWindow({
+      width: 1200,
+      height: 900,
+      icon: iconPath,
+      webPreferences: {
+        webviewTag: true,
+        nodeIntegration: true,
+        contextIsolation: false // Keeping consistent with existing setup
+      }
+    });
+
+    if (process.platform === 'darwin') {
+      try {
+        app.dock.setIcon(iconPath);
+      } catch (err) {
+        console.warn('Failed to set Dock icon:', err.message);
+      }
     }
-  });
 
-  if (process.platform === 'darwin') {
-    app.dock.setIcon(iconPath);
+    win.loadFile('index.html');
+  } catch (err) {
+    console.error('Failed to create window:', err);
   }
-
-  win.loadFile('index.html');
 }
 
 function createMenu() {

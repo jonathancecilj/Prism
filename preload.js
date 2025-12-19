@@ -28,68 +28,65 @@ function findInput() {
 
 // Receive broadcast
 ipcRenderer.on('broadcast-message', (event, text) => {
-    const url = window.location.href;
-    let el = null;
+    try {
+        const url = window.location.href;
+        let el = null;
 
-    // Site-specific selectors
-    if (url.includes('claude.ai')) {
-        el = document.querySelector('[contenteditable="true"]');
-    } else if (url.includes('x.com')) {
-        // Grok usually inside a div class or textarea. 
-        // X.com (Twitter) often uses contenteditable divs for inputs now.
-        el = document.querySelector('[contenteditable="true"]') || document.querySelector('textarea');
-    } else {
-        el = findInput();
-    }
-
-    if (el) {
-        el.focus();
-
-        // Clear existing text if needed? Maybe not, usually appending or replacing.
-        // User wants "Broadcast", implying a new message.
-
-        // Robust text insertion
-        if (document.execCommand) {
-            // This is deprecated but works wonders for React/ProseMirror editors
-            // as it fires all the correct input events.
-            // Select all first to replace content? Or just insert? User probably wants to type.
-            // Let's just insert for now.
-            document.execCommand('selectAll', false, null); // Optional: clear previous?
-            document.execCommand('insertText', false, text);
+        // Site-specific selectors
+        if (url.includes('claude.ai')) {
+            el = document.querySelector('[contenteditable="true"]');
+        } else if (url.includes('x.com')) {
+            // Grok usually inside a div class or textarea. 
+            // X.com (Twitter) often uses contenteditable divs for inputs now.
+            el = document.querySelector('[contenteditable="true"]') || document.querySelector('textarea');
         } else {
-            // Fallback
-            if (el.tagName === 'TEXTAREA') {
-                const nativeTextAreaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
-                nativeTextAreaValueSetter.call(el, text);
-            } else {
-                el.innerText = text;
-            }
-            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el = findInput();
         }
 
-        // Give time for UI to update before sending
-        setTimeout(() => {
-            // Generic Enter
-            const enterEvents = [
-                new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }),
-                new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }),
-                new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })
-            ];
+        if (el) {
+            el.focus();
 
-            enterEvents.forEach(evt => el.dispatchEvent(evt));
-
-            // Specific handling for Grok/Twitter/others if Enter doesn't work
-            if (url.includes('x.com')) {
-                // Find send button. Usually has aria-label "Send post" or testid "tweetButtonInline"
-                const sendBtn = document.querySelector('[data-testid="dmComposerSendButton"]') ||
-                    document.querySelector('[aria-label="Send post"]') ||
-                    document.querySelector('[data-testid="send-button"]'); // Hypothetical selectors
-                if (sendBtn) sendBtn.click();
+            // Robust text insertion
+            if (document.execCommand) {
+                // This is deprecated but works wonders for React/ProseMirror editors
+                document.execCommand('selectAll', false, null);
+                document.execCommand('insertText', false, text);
+            } else {
+                // Fallback
+                if (el.tagName === 'TEXTAREA') {
+                    const nativeTextAreaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+                    nativeTextAreaValueSetter.call(el, text);
+                } else {
+                    el.innerText = text;
+                }
+                el.dispatchEvent(new Event('input', { bubbles: true }));
             }
 
-        }, 100);
-    } else {
-        console.log("Prism: No input found.");
+            // Give time for UI to update before sending
+            setTimeout(() => {
+                // Generic Enter
+                const enterEvents = [
+                    new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }),
+                    new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }),
+                    new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })
+                ];
+
+                enterEvents.forEach(evt => el.dispatchEvent(evt));
+
+                // Specific handling for Grok/Twitter/others if Enter doesn't work
+                if (url.includes('x.com')) {
+                    const sendBtn = document.querySelector('[data-testid="dmComposerSendButton"]') ||
+                        document.querySelector('[aria-label="Send post"]') ||
+                        document.querySelector('[data-testid="send-button"]');
+                    if (sendBtn) sendBtn.click();
+                }
+
+            }, 100);
+        } else {
+            console.warn("Prism: No input found on " + url);
+        }
+    } catch (err) {
+        console.error("Prism: Broadcast failed", err);
     }
 });
 
@@ -98,96 +95,105 @@ let isSyncing = false;
 
 // We need capture: true to catch scroll events on internal divs (like chat containers)
 window.addEventListener('scroll', (event) => {
-    if (isSyncing) return;
+    try {
+        if (isSyncing) return;
 
-    const target = event.target;
-    let el = target;
-    if (target === document) el = document.documentElement;
+        const target = event.target;
+        let el = target;
+        if (target === document) el = document.documentElement;
 
-    // Site-specific overrides for detecting "main" scroller
-    const url = window.location.href;
-    let isMain = false;
+        // Site-specific overrides for detecting "main" scroller
+        const url = window.location.href;
+        let isMain = false;
 
-    if (url.includes('gemini.google.com')) {
-        // Gemini often uses a specific main aligned container or the body itself depending on view
-        // We accept it if it's the document element OR looks like the main chat turn list
-        isMain = el === document.documentElement ||
-            el.tagName === 'MAIN' ||
-            (el.classList && el.classList.contains('infinite-scroll-component')); // Common pattern
+        if (url.includes('gemini.google.com')) {
+            // Gemini often uses a specific main aligned container or the body itself depending on view
+            // We accept it if it's the document element OR looks like the main chat turn list
+            isMain = el === document.documentElement ||
+                el.tagName === 'MAIN' ||
+                (el.classList && el.classList.contains('infinite-scroll-component')); // Common pattern
 
-        // Fallback to heuristic if explicitly checking tags fails, but be more lenient
-        if (!isMain) {
-            isMain = (el.clientHeight && el.clientHeight > window.innerHeight * 0.3 && el.scrollHeight > el.clientHeight);
+            // Fallback to heuristic if explicitly checking tags fails, but be more lenient
+            if (!isMain) {
+                isMain = (el.clientHeight && el.clientHeight > window.innerHeight * 0.3 && el.scrollHeight > el.clientHeight);
+            }
+        } else {
+            // Generic Heuristic
+            isMain = el === document.documentElement ||
+                (el.clientHeight && el.clientHeight > window.innerHeight * 0.4 && el.scrollHeight > el.clientHeight);
         }
-    } else {
-        // Generic Heuristic
-        isMain = el === document.documentElement ||
-            (el.clientHeight && el.clientHeight > window.innerHeight * 0.4 && el.scrollHeight > el.clientHeight);
-    }
 
-    if (isMain) {
-        const percent = el.scrollTop / (el.scrollHeight - el.clientHeight);
-        // Throttle slightly if needed, but for now direct send
-        ipcRenderer.sendToHost('scroll-sync', { percent });
+        if (isMain) {
+            const percent = el.scrollTop / (el.scrollHeight - el.clientHeight);
+            // Throttle slightly if needed, but for now direct send
+            ipcRenderer.sendToHost('scroll-sync', { percent });
+        }
+    } catch (e) {
+        // Silent catch for scroll errors to avoid log spam
     }
 }, { capture: true, passive: true });
 
 // Scroll Sync - Receiving
 ipcRenderer.on('scroll-sync-command', (event, percent) => {
-    isSyncing = true;
+    try {
+        isSyncing = true;
 
-    // Attempt to scroll window first
-    const h = document.documentElement;
-    if (h.scrollHeight > h.clientHeight) {
-        window.scrollTo(0, percent * (h.scrollHeight - h.clientHeight));
-    }
+        // Attempt to scroll window first
+        const h = document.documentElement;
+        if (h.scrollHeight > h.clientHeight) {
+            window.scrollTo(0, percent * (h.scrollHeight - h.clientHeight));
+        }
 
-    // Aggressive heuristic mainly, but let's prioritize "user-likely" containers for specific sites
-    const url = window.location.href;
-    let bestCandidate = null;
+        // Aggressive heuristic mainly, but let's prioritize "user-likely" containers for specific sites
+        const url = window.location.href;
+        let bestCandidate = null;
 
-    if (url.includes('gemini.google.com')) {
-        // Try to find the explicit main scroller for Gemini
-        const multipleCandidates = document.querySelectorAll('main, .infinite-scroll-component');
-        for (const c of multipleCandidates) {
-            if (c.scrollHeight > c.clientHeight) {
-                bestCandidate = c;
-                break;
+        if (url.includes('gemini.google.com')) {
+            // Try to find the explicit main scroller for Gemini
+            const multipleCandidates = document.querySelectorAll('main, .infinite-scroll-component');
+            for (const c of multipleCandidates) {
+                if (c.scrollHeight > c.clientHeight) {
+                    bestCandidate = c;
+                    break;
+                }
             }
         }
-    }
 
-    // Heuristic fallback if site-specific didn't find anything
-    if (!bestCandidate) {
-        const allElements = document.querySelectorAll('*');
-        let maxScrollHeight = 0;
+        // Heuristic fallback if site-specific didn't find anything
+        if (!bestCandidate) {
+            const allElements = document.querySelectorAll('*');
+            let maxScrollHeight = 0;
 
-        for (const el of allElements) {
-            // Must be scrollable
-            if (el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
-                // Basic visibility check
-                const style = window.getComputedStyle(el);
-                if (style.display !== 'none' && style.visibility !== 'hidden') {
-                    // Geometry check: Match main content area traits
-                    // 1. Width must be reliable (e.g. > 40% of window) to avoid sidebars
-                    // 2. Height must be significant (e.g. > 40% of window) to avoid small boxes
-                    if (el.clientWidth > window.innerWidth * 0.4 && el.clientHeight > window.innerHeight * 0.4) {
-                        if (el.scrollHeight > maxScrollHeight) {
-                            maxScrollHeight = el.scrollHeight;
-                            bestCandidate = el;
+            for (const el of allElements) {
+                // Must be scrollable
+                if (el.scrollHeight > el.clientHeight && el.clientHeight > 0) {
+                    // Basic visibility check
+                    const style = window.getComputedStyle(el);
+                    if (style.display !== 'none' && style.visibility !== 'hidden') {
+                        // Geometry check: Match main content area traits
+                        // 1. Width must be reliable (e.g. > 40% of window) to avoid sidebars
+                        // 2. Height must be significant (e.g. > 40% of window) to avoid small boxes
+                        if (el.clientWidth > window.innerWidth * 0.4 && el.clientHeight > window.innerHeight * 0.4) {
+                            if (el.scrollHeight > maxScrollHeight) {
+                                maxScrollHeight = el.scrollHeight;
+                                bestCandidate = el;
+                            }
                         }
                     }
                 }
             }
         }
-    }
 
-    if (bestCandidate) {
-        bestCandidate.scrollTop = percent * (bestCandidate.scrollHeight - bestCandidate.clientHeight);
-    }
+        if (bestCandidate) {
+            bestCandidate.scrollTop = percent * (bestCandidate.scrollHeight - bestCandidate.clientHeight);
+        }
 
-    // Debounce/reset flag
-    setTimeout(() => {
+        // Debounce/reset flag
+        setTimeout(() => {
+            isSyncing = false;
+        }, 100);
+    } catch (e) {
+        console.warn('Prism: Scroll sync error', e);
         isSyncing = false;
-    }, 100);
+    }
 });
