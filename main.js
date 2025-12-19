@@ -1,10 +1,15 @@
 const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');
 
+// Set the App Name explicitly for macOS Menu Bar (in dev mode)
+app.setName('Prism');
+
 function createWindow() {
+  const iconPath = path.join(__dirname, 'assets', 'icon.png');
   const win = new BrowserWindow({
     width: 1200,
     height: 900,
+    icon: iconPath,
     webPreferences: {
       webviewTag: true,
       nodeIntegration: true, // Needed for simple requires in main renderer if strictly needed, but contextIsolation: false + nodeIntegration: true is easiest for `webview` usage in renderer without complex preload bridge, though less secure. 
@@ -13,6 +18,10 @@ function createWindow() {
       // Let's use robust settings.
     }
   });
+
+  if (process.platform === 'darwin') {
+    app.dock.setIcon(iconPath);
+  }
 
   win.loadFile('index.html');
 }
