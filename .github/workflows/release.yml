@@ -1,12 +1,7 @@
 name: Build & Release
 
 on:
-    push:
-        branches:
-            - main
-        paths-ignore:
-            - "**.md"
-            - ".gitignore"
+    workflow_dispatch:
 
 jobs:
     release:
@@ -34,7 +29,7 @@ jobs:
             - name: Create Zip Archive
               run: |
                   cd dist/Prism-darwin-arm64
-                  zip -r ../../Prism-macOS-arm64.zip Prism.app
+                  ditto -c -k --keepParent Prism.app ../../Prism-macOS-arm64.zip
 
             - name: Get Version
               id: version

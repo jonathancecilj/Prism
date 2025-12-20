@@ -11,6 +11,17 @@ Prism is a native macOS desktop application built with Electron that serves as a
 -   **Scroll Synchronization**: Scroll in one chat window, and the others will automatically scroll to match.
 -   **Native macOS Integration**: Supports standard Edit menus (Copy, Paste, Select All) and keyboard shortcuts.
 
+## Why Prism? (Use Cases)
+
+Prism was built to solve the **"4x Loop"** problem. Instead of copy-pasting the same prompt into four different browser tabs and waiting for each to finish, Prism lets you broadcast once and watch all four perspectives unfold simultaneously. This turns a task that used to take **4x time** into **1x time**.
+
+### Ideal For:
+-   **Code Generation**: Ask ChatGPT, Claude, and Gemini to "Write a Python script for..." and immediately compare the logic, efficiency, and bugs in their solutions.
+-   **Fact Checking**: Broadcast a news query to see how Grok (real-time data) compares with Gemini (Google Search integration) and ChatGPT.
+-   **Creative Writing**: Generate 4 different tone variations of an email or blog post instantly to pick the best "vibe".
+-   **Image Generation**: Compare how DALL-E (ChatGPT), Imagen (Gemini), and Grok generate visuals from the exact same description to find the artistic style that fits your vision.
+-   **Prompt Engineering**: Rapidly iterate on your prompts. Change a word in the master input, hit broadcast, and see how 4 distinct models interpret the nuance differently.
+
 ## Download & Install (App)
 
 You don't need to be a developer to use Prism!
@@ -55,6 +66,13 @@ If you want to modify the code or build it yourself:
 ## Troubleshooting
 
 -   **"Broadcast didn't send"**: Ensure the chatbot is fully loaded and you are logged in. Some chatbots might require a manual click if the automated input script is blocked, though Prism attempts to handle most cases.
+-   **"App is damaged and can't be opened"**: This is a common macOS warning for apps downloaded from the internet that aren't notarized (since this is a community project).
+    1.  Open Terminal.
+    2.  Run the following command (replace path with your actual app location):
+        ```bash
+        xattr -cr /Applications/Prism.app
+        ```
+    3.  Try running the app again.
 -   **"Scroll Sync feels jumpy"**: Prism uses a smart heuristic to find the main chat container. If you are scrolling a sidebar or a modal, it might not sync to the other main windows. Try scrolling the main chat area.
 
 ## Tech Stack
